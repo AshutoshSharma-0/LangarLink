@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LangarLink – Community Meal & Seva Finder (SDG 2)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts (Inter + Devanagari + Kannada) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'Noto Sans Devanagari', 'Noto Sans Kannada', 'sans-serif'] },
+          colors: {
+            saffron: { 50: '#FFF7ED', 100: '#FFEDD5', 500: '#F97316', 600: '#EA580C', 700: '#C2410C' },
+            slate: { 850: '#172033', 900: '#0F172A' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .active-nav { background-color: #EA580C; color: #FFFFFF; }
+    .active-nav:hover { background-color: #C2410C; }
+    .active-lang { background-color: #EA580C; color: #FFFFFF; border-color: #EA580C; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col md:flex-row antialiased">
+
+  <!-- Mobile Header -->
+  <header class="md:hidden bg-slate-900 text-white p-4 flex justify-between items-center sticky top-0 z-40 border-b border-slate-800">
+    <div class="flex items-center gap-2.5">
+      <div class="p-2 bg-saffron-600 rounded-lg">
+        <i data-lucide="utensils" class="w-5 h-5 text-white"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-extrabold tracking-tight leading-none">LangarLink</h1>
+        <p class="text-[11px] text-amber-400 mt-0.5" data-i18n="sdgShort">SDG 2: Zero Hunger</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <!-- Compact Mobile Language Selector -->
+      <select id="mobileLangSelect" onchange="setLanguage(this.value)" aria-label="Language" class="bg-slate-800 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:ring-2 focus:ring-saffron-500">
+        <option value="en">EN</option>
+        <option value="hi">हिं</option>
+        <option value="kn">ಕನ್ನಡ</option>
+      </select>
+      <button onclick="toggleMobileMenu()" class="p-2 text-slate-300 hover:text-white rounded-lg">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="hidden md:flex w-full md:w-72 bg-slate-900 text-white flex-col justify-between p-5 shrink-0 z-30 fixed md:relative min-h-screen border-r border-slate-800">
+    <div>
+      <div class="hidden md:flex items-center gap-3 mb-5">
+        <div class="p-2.5 bg-saffron-600 rounded-xl shadow-lg shadow-saffron-600/20">
+          <i data-lucide="utensils" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">LangarLink</h1>
+          <p class="text-xs text-slate-400" data-i18n="brandSub">Dignified Free Meals</p>
+        </div>
+      </div>
+
+      <!-- Language Switcher (Multilingual Toggle) -->
+      <div class="mb-5 p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/70">
+        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 mb-2 px-1">
+          <i data-lucide="languages" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span data-i18n="langLabel">Language / भाषा / ಭಾಷೆ</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button onclick="setLanguage('en')" id="lang-en" class="lang-btn py-1.5 rounded-lg text-xs font-bold border border-slate-700 transition active-lang">English</button>
+          <button onclick="setLanguage('hi')" id="lang-hi" class="lang-btn py-1.5 rounded-lg text-xs font-bold border border-slate-700 text-slate-300 hover:bg-slate-700 transition">हिन्दी</button>
+          <button onclick="setLanguage('kn')" id="lang-kn" class="lang-btn py-1.5 rounded-lg text-xs font-bold border border-slate-700 text-slate-300 hover:bg-slate-700 transition">ಕನ್ನಡ</button>
+        </div>
+      </div>
+
+      <!-- SDG Badge -->
+      <div class="mb-6 p-3.5 rounded-xl bg-amber-950/40 border border-amber-700/40">
+        <div class="flex items-center gap-1.5 text-amber-400 text-xs font-bold mb-1">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          <span data-i18n="sdgTitle">UN SDG 2: Zero Hunger</span>
+        </div>
+        <p class="text-[11px] text-slate-300 leading-snug" data-i18n="sdgDesc">
+          Connecting students, travelers & locals to live Gurdwara Langars and community kitchens.
+        </p>
+      </div>
+
+      <nav class="space-y-2">
+        <button onclick="switchTab('finder')" id="nav-finder" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition active-nav">
+          <i data-lucide="map-pin" class="w-4 h-4"></i> <span data-i18n="navFinder">Live Meal Finder</span>
+        </button>
+        <button onclick="switchTab('etiquette')" id="nav-etiquette" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition">
+          <i data-lucide="heart-handshake" class="w-4 h-4"></i> <span data-i18n="navEtiquette">First-Timer's Guide</span>
+        </button>
+        <button onclick="switchTab('seva')" id="nav-seva" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition">
+          <i data-lucide="helping-hand" class="w-4 h-4"></i> <span data-i18n="navSeva">Seva & Ration Board</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pt-5 border-t border-slate-800 text-xs text-slate-400 space-y-1.5">
+      <div class="flex items-center justify-between text-slate-300 font-semibold">
+        <span data-i18n="activeKitchens">Active Kitchens</span>
+        <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded-full text-[11px]" data-i18n="listedCount">5 Listed</span>
+      </div>
+      <p class="text-[11px] text-slate-500" data-i18n="footerTag">IDT Lab Project • Bengaluru Pilot</p>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-5 md:p-9 overflow-y-auto">
+
+    <!-- TAB 1: LIVE MEAL FINDER (Features 1 & 3) -->
+    <section id="tab-finder" class="space-y-6 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900" data-i18n="finderHeading">Find a Free Community Meal</h2>
+          <p class="text-slate-600 text-sm mt-0.5" data-i18n="finderSub">Live serving timings, community-verified crowd levels, and welcoming spaces—open to all.</p>
+        </div>
+        <button onclick="switchTab('etiquette')" class="self-start sm:self-auto px-4 py-2.5 bg-saffron-50 hover:bg-saffron-100 text-saffron-700 border border-saffron-200 text-xs font-bold rounded-xl transition flex items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4"></i> <span data-i18n="firstTimeBtn">First time at a Langar?</span>
+        </button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 items-center justify-between">
+        <div class="relative w-full md:w-96">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+          <input type="text" id="searchInput" oninput="renderKitchens()" placeholder="Search by Gurdwara, area (e.g. Ulsoor, Malleshwaram)..." class="w-full pl-10 pr-4 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-saffron-500 focus:outline-none">
+        </div>
+        <div class="flex flex-wrap gap-2 w-full md:w-auto">
+          <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition" data-i18n="filterAll">All</button>
+          <button onclick="setFilter('Serving Now')" id="filter-serving" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-100 hover:text-emerald-800 transition" data-i18n="filterServing">● Serving Now</button>
+          <button onclick="setFilter('Starts Soon')" id="filter-soon" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-amber-100 hover:text-amber-800 transition" data-i18n="filterSoon">● Starts Soon</button>
+          <button onclick="setFilter('Closed')" id="filter-closed" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-i18n="filterClosed">Closed</button>
+        </div>
+      </div>
+
+      <!-- Kitchen Cards Grid -->
+      <div id="kitchenGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- TAB 2: FIRST-TIMER'S ETIQUETTE GUIDE (Feature 2) -->
+    <section id="tab-etiquette" class="hidden space-y-6 fade-in">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900" data-i18n="etiquetteHeading">First-Timer's Etiquette & Welcome Guide</h2>
+        <p class="text-slate-600 text-sm mt-0.5" data-i18n="etiquetteSub">Never visited a Gurdwara Langar before? Here is everything you need to know—no awkwardness, everyone is genuinely welcome.</p>
+      </div>
+
+      <!-- Reassurance Banner -->
+      <div class="bg-slate-900 text-white p-6 rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div class="p-3 bg-saffron-600/20 border border-saffron-500/30 rounded-xl shrink-0">
+          <i data-lucide="sparkles" class="w-7 h-7 text-amber-400"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-amber-400" data-i18n="bannerTitle">100% Free & Open to Everyone</h3>
+          <p class="text-sm text-slate-300 mt-1 leading-relaxed" data-i18n="bannerDesc">
+            Langar is a 500-year-old tradition of equality. You do not need to be Sikh, you do not need to donate money, and no one will ask questions. Students, travelers, and families eat side by side.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 Visual Etiquette Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-bold text-slate-900" data-i18n="rule1Title">1. Cover Your Head</h4>
+          <p class="text-sm text-slate-600 leading-relaxed" data-i18n="rule1Desc">
+            Both men and women cover their heads as a sign of respect. Don't have a scarf or handkerchief? Clean head-coverings (bandanas) are always provided for free right at the entrance.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center mb-3">
+            <i data-lucide="footprints" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-bold text-slate-900" data-i18n="rule2Title">2. Remove Shoes & Wash Hands</h4>
+          <p class="text-sm text-slate-600 leading-relaxed" data-i18n="rule2Desc">
+            Leave your footwear at the free shoe-counter (Joda Ghar) outside and collect a token. Wash your hands at the designated taps before entering the dining hall.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-bold text-slate-900" data-i18n="rule3Title">3. Sit Together in Pangat</h4>
+          <p class="text-sm text-slate-600 leading-relaxed" data-i18n="rule3Desc">
+            Everyone sits in rows on floor mats (Pangat) to symbolize equality. Volunteers walk down the aisles serving hot vegetarian food (dal, roti, sabzi, kheer). Chairs are available for elderly or injured visitors.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center mb-3">
+            <i data-lucide="leaf" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-bold text-slate-900" data-i18n="rule4Title">4. Zero Food Waste</h4>
+          <p class="text-sm text-slate-600 leading-relaxed" data-i18n="rule4Desc">
+            Take only what you can finish—you can always ask for seconds! Once done, carry your steel plate to the dishwashing counter. No tobacco, alcohol, or intoxicants are permitted on the premises.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SEVA & RATION BOARD (Feature 4) -->
+    <section id="tab-seva" class="hidden space-y-6 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900" data-i18n="sevaHeading">Seva (Volunteer) & Ration Board</h2>
+          <p class="text-slate-600 text-sm mt-0.5" data-i18n="sevaSub">Want to give back? Sign up for a 1-hour serving shift or drop off needed kitchen supplies.</p>
+        </div>
+        <div class="px-4 py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-800 flex items-center gap-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span id="mySevaCount">0 Shifts Signed Up</span>
+        </div>
+      </div>
+
+      <div id="sevaGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+  </main>
+
+  <!-- CHECK-IN MODAL (Feature 3) -->
+  <div id="checkinModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-5 fade-in">
+      <div class="flex justify-between items-start">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-saffron-600" data-i18n="modalTag">Community Verification</span>
+          <h3 id="modalKitchenName" class="text-lg font-bold text-slate-900 mt-0.5">Kitchen Name</h3>
+        </div>
+        <button onclick="closeCheckinModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-sm text-slate-600" data-i18n="modalDesc">Are you here right now? Confirm the meal status and crowd level to help others avoid a wasted trip.</p>
+
+      <div class="space-y-3">
+        <label class="block text-xs font-bold text-slate-700 uppercase" data-i18n="modalCrowdLabel">Current Crowd Level</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" onclick="selectCrowd('Low')" id="crowd-Low" class="crowd-opt py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold hover:border-emerald-500 transition">🟢 Low</button>
+          <button type="button" onclick="selectCrowd('Moderate')" id="crowd-Moderate" class="crowd-opt py-2.5 px-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 text-xs font-semibold transition">🟡 Moderate</button>
+          <button type="button" onclick="selectCrowd('Busy')" id="crowd-Busy" class="crowd-opt py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold hover:border-rose-500 transition">🔴 Busy</button>
+        </div>
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeCheckinModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50" data-i18n="btnCancel">Cancel</button>
+        <button onclick="submitCheckin()" class="flex-1 py-2.5 rounded-xl bg-saffron-600 hover:bg-saffron-700 text-white text-sm font-semibold shadow-sm" data-i18n="btnConfirm">Confirm Active</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 z-50 border border-slate-700">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">Updated!</span>
+  </div>
+
+  <script>
+    // Multilingual Dictionary (English, Hindi, Kannada)
+    const translations = {
+      en: {
+        sdgShort: "SDG 2: Zero Hunger",
+        brandSub: "Dignified Free Meals",
+        langLabel: "Language / भाषा / ಭಾಷೆ",
+        sdgTitle: "UN SDG 2: Zero Hunger",
+        sdgDesc: "Connecting students, travelers & locals to live Gurdwara Langars and community kitchens.",
+        navFinder: "Live Meal Finder",
+        navEtiquette: "First-Timer's Guide",
+        navSeva: "Seva & Ration Board",
+        activeKitchens: "Active Kitchens",
+        listedCount: "5 Listed",
+        footerTag: "IDT Lab Project • Bengaluru Pilot",
+        finderHeading: "Find a Free Community Meal",
+        finderSub: "Live serving timings, community-verified crowd levels, and welcoming spaces—open to all.",
+        firstTimeBtn: "First time at a Langar?",
+        searchPlaceholder: "Search by Gurdwara, area (e.g. Ulsoor, Malleshwaram)...",
+        filterAll: "All",
+        filterServing: "● Serving Now",
+        filterSoon: "● Starts Soon",
+        filterClosed: "Closed",
+        statusServing: "Serving Now",
+        statusSoon: "Starts Soon",
+        statusClosed: "Closed",
+        crowdLabel: "Crowd:",
+        crowdLow: "Low",
+        crowdModerate: "Moderate",
+        crowdBusy: "Busy",
+        verifiedLabel: "Verified",
+        justNowByYou: "just now (by you)",
+        btnDirections: "Directions",
+        btnCheckIn: "Live Check-In",
+        noResults: "No community kitchens match your search.",
+        etiquetteHeading: "First-Timer's Etiquette & Welcome Guide",
+        etiquetteSub: "Never visited a Gurdwara Langar before? Here is everything you need to know—no awkwardness, everyone is genuinely welcome.",
+        bannerTitle: "100% Free & Open to Everyone",
+        bannerDesc: "Langar is a 500-year-old tradition of equality. You do not need to be Sikh, you do not need to donate money, and no one will ask questions. Students, travelers, and families eat side by side.",
+        rule1Title: "1. Cover Your Head",
+        rule1Desc: "Both men and women cover their heads as a sign of respect. Don't have a scarf or handkerchief? Clean head-coverings (bandanas) are always provided for free right at the entrance.",
+        rule2Title: "2. Remove Shoes & Wash Hands",
+        rule2Desc: "Leave your footwear at the free shoe-counter (Joda Ghar) outside and collect a token. Wash your hands at the designated taps before entering the dining hall.",
+        rule3Title: "3. Sit Together in Pangat",
+        rule3Desc: "Everyone sits in rows on floor mats (Pangat) to symbolize equality. Volunteers walk down the aisles serving hot vegetarian food (dal, roti, sabzi, kheer). Chairs are available for elderly or injured visitors.",
+        rule4Title: "4. Zero Food Waste",
+        rule4Desc: "Take only what you can finish—you can always ask for seconds! Once done, carry your steel plate to the dishwashing counter. No tobacco, alcohol, or intoxicants are permitted on the premises.",
+        sevaHeading: "Seva (Volunteer) & Ration Board",
+        sevaSub: "Want to give back? Sign up for a 1-hour serving shift or drop off needed kitchen supplies.",
+        shiftsSignedUp: (n) => `${n} Shift${n === 1 ? '' : 's'} Signed Up`,
+        spotsOpen: "spots open",
+        btnSignUp: "Sign Up to Help",
+        btnSignedUp: "Signed Up! (Click to Cancel)",
+        modalTag: "Community Verification",
+        modalDesc: "Are you here right now? Confirm the meal status and crowd level to help others avoid a wasted trip.",
+        modalCrowdLabel: "Current Crowd Level",
+        btnCancel: "Cancel",
+        btnConfirm: "Confirm Active",
+        toastCheckin: (name, crowd) => `Thanks! Updated ${name} as Serving Now (${crowd}).`,
+        toastSevaAdd: (title) => `Signed up for "${title}"!`,
+        toastSevaCancel: (title) => `Cancelled sign-up for "${title}".`
+      },
+      hi: {
+        sdgShort: "SDG 2: शून्य भुखमरी",
+        brandSub: "सम्मानजनक निशुल्क भोजन",
+        langLabel: "भाषा चुनें (Language)",
+        sdgTitle: "UN SDG 2: शून्य भुखमरी",
+        sdgDesc: "छात्रों, यात्रियों और स्थानीय लोगों को गुरुद्वारा लंगर और सामुदायिक रसोई से जोड़ना।",
+        navFinder: "लाइव लंगर खोजें",
+        navEtiquette: "पहली बार आने वालों के लिए",
+        navSeva: "सेवा और राशन बोर्ड",
+        activeKitchens: "सक्रिय रसोई",
+        listedCount: "5 सूचीबद्ध",
+        footerTag: "IDT लैब प्रोजेक्ट • बेंगलुरु पायलट",
+        finderHeading: "निशुल्क सामुदायिक भोजन खोजें",
+        finderSub: "लाइव परोसने का समय, भीड़ की जानकारी और सभी के लिए खुले स्थान।",
+        firstTimeBtn: "पहली बार लंगर जा रहे हैं?",
+        searchPlaceholder: "गुरुद्वारा या क्षेत्र खोजें (जैसे Ulsoor, Malleshwaram)...",
+        filterAll: "सभी",
+        filterServing: "● अभी चल रहा है",
+        filterSoon: "● जल्द शुरू होगा",
+        filterClosed: "बंद है",
+        statusServing: "अभी चल रहा है",
+        statusSoon: "जल्द शुरू होगा",
+        statusClosed: "बंद है",
+        crowdLabel: "भीड़:",
+        crowdLow: "कम",
+        crowdModerate: "मध्यम",
+        crowdBusy: "अधिक",
+        verifiedLabel: "सत्यापित",
+        justNowByYou: "अभी-अभी (आपके द्वारा)",
+        btnDirections: "रास्ता देखें",
+        btnCheckIn: "लाइव चेक-इन",
+        noResults: "आपकी खोज से कोई रसोई मेल नहीं खाती।",
+        etiquetteHeading: "पहली बार आने वालों के लिए मार्गदर्शन",
+        etiquetteSub: "क्या आप पहले कभी गुरुद्वारा लंगर नहीं गए? यहाँ वह सब कुछ है जो आपको जानना चाहिए—यहाँ सभी का स्वागत है।",
+        bannerTitle: "100% निशुल्क और सभी के लिए खुला",
+        bannerDesc: "लंगर समानता की 500 साल पुरानी परंपरा है। आपका सिख होना जरूरी नहीं है, पैसे दान करना जरूरी नहीं है, और कोई आपसे कोई सवाल नहीं पूछेगा। छात्र, यात्री और परिवार एक साथ बैठकर भोजन करते हैं।",
+        rule1Title: "1. अपना सिर ढकें",
+        rule1Desc: "सम्मान के प्रतीक के रूप में पुरुष और महिलाएं दोनों सिर ढकते हैं। यदि आपके पास रूमाल या दुपट्टा नहीं है, तो प्रवेश द्वार पर साफ कपड़े (बंदाना) हमेशा निशुल्क उपलब्ध रहते हैं।",
+        rule2Title: "2. जूते उतारें और हाथ धोएं",
+        rule2Desc: "बाहर निशुल्क जूता घर (जोड़ा घर) में अपने जूते-चप्पल जमा करें और टोकन लें। लंगर हॉल में जाने से पहले नल पर हाथ धोएं।",
+        rule3Title: "3. पंगत में एक साथ बैठें",
+        rule3Desc: "समानता के प्रतीक के रूप में सभी लोग फर्श पर बिछी चटाई (पंगत) में पंक्ति में बैठते हैं। सेवादार गरम शाकाहारी भोजन (दाल, रोटी, सब्जी, खीर) परोसते हैं। बुजुर्गों के लिए कुर्सियां उपलब्ध हैं।",
+        rule4Title: "4. भोजन बर्बाद न करें",
+        rule4Desc: "थाली में उतना ही लें जितना आप खा सकें—आप दोबारा भी मांग सकते हैं! भोजन के बाद अपनी स्टील की थाली बर्तन काउंटर पर रख दें। परिसर में तंबाकू या शराब सख्त मना है।",
+        sevaHeading: "सेवा (स्वयंसेवक) और राशन बोर्ड",
+        sevaSub: "मदद करना चाहते हैं? 1 घंटे की सेवा शिफ्ट के लिए साइन अप करें या राशन दान करें।",
+        shiftsSignedUp: (n) => `${n} शिफ्ट में पंजीकृत`,
+        spotsOpen: "स्थान खाली",
+        btnSignUp: "सेवा के लिए जुड़ें",
+        btnSignedUp: "पंजीकृत! (रद्द करने के लिए क्लिक करें)",
+        modalTag: "सामुदायिक सत्यापन",
+        modalDesc: "क्या आप अभी यहाँ हैं? लंगर की स्थिति और भीड़ की पुष्टि करें ताकि दूसरों की मदद हो सके।",
+        modalCrowdLabel: "वर्तमान भीड़ का स्तर",
+        btnCancel: "रद्द करें",
+        btnConfirm: "पुष्टि करें",
+        toastCheckin: (name, crowd) => `धन्यवाद! ${name} को सक्रिय (${crowd} भीड़) के रूप में अपडेट किया गया।`,
+        toastSevaAdd: (title) => `"${title}" के लिए पंजीकरण सफल!`,
+        toastSevaCancel: (title) => `"${title}" का पंजीकरण रद्द किया गया।`
+      },
+      kn: {
+        sdgShort: "SDG 2: ಹಸಿವು ಮುಕ್ತ ಸಮಾಜ",
+        brandSub: "ಗೌರವಯುತ ಉಚಿತ ಭೋಜನ",
+        langLabel: "ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ (Language)",
+        sdgTitle: "UN SDG 2: ಹಸಿವು ಮುಕ್ತ ಸಮಾಜ",
+        sdgDesc: "ವಿದ್ಯಾರ್ಥಿಗಳು, ಪ್ರಯಾಣಿಕರು ಮತ್ತು ಸ್ಥಳೀಯರನ್ನು ಗುರುದ್ವಾರ ಲಂಗರ್ ಮತ್ತು ಅನ್ನದಾನ ಕೇಂದ್ರಗಳಿಗೆ ಸಂಪರ್ಕಿಸುತ್ತದೆ.",
+        navFinder: "ಲೈವ್ ಭೋಜನ ಹುಡುಕಿ",
+        navEtiquette: "ಮೊದಲ ಬಾರಿ ಬರುವವರಿಗೆ ಮಾರ್ಗದರ್ಶಿ",
+        navSeva: "ಸೇವಾ ಮತ್ತು ರೇಷನ್ ಬೋರ್ಡ್",
+        activeKitchens: "ಸಕ್ರಿಯ ಅಡುಗೆಮನೆಗಳು",
+        listedCount: "5 ಕೇಂದ್ರಗಳು",
+        footerTag: "IDT ಲ್ಯಾಬ್ ಪ್ರಾಜೆಕ್ಟ್ • ಬೆಂಗಳೂರು",
+        finderHeading: "ಉಚಿತ ಸಮುದಾಯ ಭೋಜನ ಹುಡುಕಿ",
+        finderSub: "ಲೈವ್ ಬಡಿಸುವ ಸಮಯ, ಜನಸಂದಣಿಯ ಮಾಹಿತಿ ಮತ್ತು ಎಲ್ಲರಿಗೂ ಮುಕ್ತವಾದ ಸ್ಥಳಗಳು.",
+        firstTimeBtn: "ಮೊದಲ ಬಾರಿಗೆ ಲಂಗರ್‌ಗೆ ಹೋಗುತ್ತಿದ್ದೀರಾ?",
+        searchPlaceholder: "ಗುರುದ್ವಾರ ಅಥವಾ ಪ್ರದೇಶ ಹುಡುಕಿ (ಉದಾ: Ulsoor, Malleshwaram)...",
+        filterAll: "ಎಲ್ಲಾ",
+        filterServing: "● ಈಗ ನಡೆಯುತ್ತಿದೆ",
+        filterSoon: "● ಶೀಘ್ರದಲ್ಲೇ ಪ್ರಾರಂಭ",
+        filterClosed: "ಮುಚ್ಚಲಾಗಿದೆ",
+        statusServing: "ಈಗ ನಡೆಯುತ್ತಿದೆ",
+        statusSoon: "ಶೀಘ್ರದಲ್ಲೇ ಪ್ರಾರಂಭ",
+        statusClosed: "ಮುಚ್ಚಲಾಗಿದೆ",
+        crowdLabel: "ಜನಸಂದಣಿ:",
+        crowdLow: "ಕಡಿಮೆ",
+        crowdModerate: "ಮಧ್ಯಮ",
+        crowdBusy: "ಹೆಚ್ಚು",
+        verifiedLabel: "ದೃಢೀಕರಿಸಲಾಗಿದೆ",
+        justNowByYou: "ಈಗಷ್ಟೇ (ನಿಮ್ಮಿಂದ)",
+        btnDirections: "ದಾರಿ ತೋರಿಸಿ",
+        btnCheckIn: "ಲೈವ್ ಚೆಕ್-ಇನ್",
+        noResults: "ನಿಮ್ಮ ಹುಡುಕಾಟಕ್ಕೆ ಯಾವುದೇ ಕೇಂದ್ರಗಳು ಕಂಡುಬಂದಿಲ್ಲ.",
+        etiquetteHeading: "ಮೊದಲ ಬಾರಿ ಬರುವವರಿಗೆ ನಿಯಮಗಳು ಮತ್ತು ಮಾರ್ಗದರ್ಶಿ",
+        etiquetteSub: "ನೀವು ಇದುವರೆಗೆ ಗುರುದ್ವಾರ ಲಂಗರ್‌ಗೆ ಹೋಗಿಲ್ಲವೇ? ಯಾವುದೇ ಮುಜುಗರವಿಲ್ಲದೆ ತಿಳಿದುಕೊಳ್ಳಬೇಕಾದ ಸರಳ ಮಾಹಿತಿ ಇಲ್ಲಿದೆ.",
+        bannerTitle: "100% ಉಚಿತ ಮತ್ತು ಎಲ್ಲರಿಗೂ ಮುಕ್ತ",
+        bannerDesc: "ಲಂಗರ್ 500 ವರ್ಷಗಳ ಸಮಾನತೆಯ ಸಂಪ್ರದಾಯವಾಗಿದೆ. ನೀವು ಸಿಖ್ ಧರ್ಮದವರಾಗಿರಬೇಕಾಗಿಲ್ಲ, ಹಣ ನೀಡಬೇಕಾಗಿಲ್ಲ ಮತ್ತು ಯಾರೂ ನಿಮ್ಮನ್ನು ಪ್ರಶ್ನಿಸುವುದಿಲ್ಲ. ವಿದ್ಯಾರ್ಥಿಗಳು, ಪ್ರಯಾಣಿಕರು ಮತ್ತು ಕುಟುಂಬಗಳು ಒಟ್ಟಿಗೆ ಕುಳಿತು ಊಟ ಮಾಡುತ್ತಾರೆ.",
+        rule1Title: "1. ತಲೆಯನ್ನು ಮುಚ್ಚಿಕೊಳ್ಳಿ",
+        rule1Desc: "ಗೌರವದ ಸಂಕೇತವಾಗಿ ಪುರುಷರು ಮತ್ತು ಮಹಿಳೆಯರು ತಲೆಯನ್ನು ಮುಚ್ಚಿಕೊಳ್ಳಬೇಕು. ನಿಮ್ಮ ಬಳಿ ಕರವಸ್ತ್ರ ಇಲ್ಲದಿದ್ದರೆ, ಪ್ರವೇಶದ್ವಾರದಲ್ಲೇ ಸ್ವಚ್ಛವಾದ ಬಟ್ಟೆಗಳು ಉಚಿತವಾಗಿ ಸಿಗುತ್ತವೆ.",
+        rule2Title: "2. ಚಪ್ಪಲಿ ತೆಗೆಯಿರಿ ಮತ್ತು ಕೈ ತೊಳೆಯಿರಿ",
+        rule2Desc: "ಹೊರಗಿರುವ ಉಚಿತ ಚಪ್ಪಲಿ ಕೌಂಟರ್ (ಜೋಡಾ ಘರ್) ನಲ್ಲಿ ಚಪ್ಪಲಿಗಳನ್ನು ಇಟ್ಟು ಟೋಕನ್ ಪಡೆಯಿರಿ. ಊಟದ ಹಾಲ್‌ಗೆ ಹೋಗುವ ಮೊದಲು ಕೈ ತೊಳೆಯಿರಿ.",
+        rule3Title: "3. ಪಂಗತ್‌ನಲ್ಲಿ ಒಟ್ಟಿಗೆ ಕುಳಿತುಕೊಳ್ಳಿ",
+        rule3Desc: "ಸಮಾನತೆಯ ಸಂಕೇತವಾಗಿ ಎಲ್ಲರೂ ನೆಲದ ಮೇಲೆ ಚಾಪೆಯ ಮೇಲೆ ಸಾಲಾಗಿ (ಪಂಗತ್) ಕುಳಿತುಕೊಳ್ಳುತ್ತಾರೆ. ಸ್ವಯಂಸೇವಕರು ಬಿಸಿ ಸಸ್ಯಾಹಾರಿ ಊಟ (ದಾಲ್, ರೊಟ್ಟಿ, ಪಲ್ಯ, ಪಾಯಸ) ಬಡಿಸುತ್ತಾರೆ. ಹಿರಿಯರಿಗೆ ಕುರ್ಚಿಗಳ ವ್ಯವಸ್ಥೆ ಇರುತ್ತದೆ.",
+        rule4Title: "4. ಆಹಾರವನ್ನು ವ್ಯರ್ಥ ಮಾಡಬೇಡಿ",
+        rule4Desc: "ನಿಮಗೆ ಬೇಕಾದಷ್ಟು ಮಾತ್ರ ತೆಗೆದುಕೊಳ್ಳಿ—ಬೇಕಿದ್ದರೆ ಮತ್ತೆ ಕೇಳಿ ಪಡೆಯಬಹುದು! ಊಟದ ನಂತರ ನಿಮ್ಮ ತಟ್ಟೆಯನ್ನು ತೊಳೆಯುವ ಕೌಂಟರ್‌ನಲ್ಲಿ ಇಡಿ. ಆವರಣದಲ್ಲಿ ತಂಬಾಕು ಅಥವಾ ಮದ್ಯ ನಿಷಿದ್ಧ.",
+        sevaHeading: "ಸೇವಾ (ಸ್ವಯಂಸೇವಕ) ಮತ್ತು ರೇಷನ್ ಬೋರ್ಡ್",
+        sevaSub: "ಸಹಾಯ ಮಾಡಲು ಇಚ್ಛಿಸುತ್ತೀರಾ? 1 ಗಂಟೆಯ ಸೇವಾ ಶಿಫ್ಟ್‌ಗೆ ನೋಂದಾಯಿಸಿ ಅಥವಾ ಅಗತ್ಯ ದಿನಸಿ ನೀಡಿ.",
+        shiftsSignedUp: (n) => `${n} ಶಿಫ್ಟ್‌ಗಳಿಗೆ ನೋಂದಾಯಿಸಲಾಗಿದೆ`,
+        spotsOpen: "ಸ್ಥಾನಗಳು ಖಾಲಿ ಇವೆ",
+        btnSignUp: "ಸೇವೆಗೆ ನೋಂದಾಯಿಸಿ",
+        btnSignedUp: "ನೋಂದಾಯಿಸಲಾಗಿದೆ! (ರದ್ದುಗೊಳಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ)",
+        modalTag: "ಸಮುದಾಯ ದೃಢೀಕರಣ",
+        modalDesc: "ನೀವು ಈಗ ಇಲ್ಲಿ ಇದ್ದೀರಾ? ಇತರರಿಗೆ ಸಹಾಯ ಮಾಡಲು ಊಟದ ಸ್ಥಿತಿ ಮತ್ತು ಜನಸಂದಣಿಯನ್ನು ದೃಢೀಕರಿಸಿ.",
+        modalCrowdLabel: "ಪ್ರಸ್ತುತ ಜನಸಂದಣಿ",
+        btnCancel: "ರದ್ದುಗೊಳಿಸಿ",
+        btnConfirm: "ದೃಢೀಕರಿಸಿ",
+        toastCheckin: (name, crowd) => `ಧನ್ಯವಾದಗಳು! ${name} ಈಗ ಸಕ್ರಿಯವಾಗಿದೆ (${crowd} ಜನಸಂದಣಿ) ಎಂದು ಅಪ್‌ಡೇಟ್ ಮಾಡಲಾಗಿದೆ.`,
+        toastSevaAdd: (title) => `"${title}" ಗೆ ಯಶಸ್ವಿಯಾಗಿ ನೋಂದಾಯಿಸಲಾಗಿದೆ!`,
+        toastSevaCancel: (title) => `"${title}" ನೋಂದಣಿಯನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.`
+      }
+    };
+
+    let currentLang = 'en';
+
+    // Sample Bengaluru Gurdwara & Community Kitchen Data
+    const kitchens = [
+      {
+        id: 1,
+        name: "Gurdwara Sri Guru Singh Sabha",
+        area: "Ulsoor (Near Ulsoor Lake)",
+        type: "Gurdwara Langar",
+        status: "Serving Now",
+        timings: "Breakfast: 7–9 AM • Lunch: 12–3 PM • Dinner: 7–10 PM",
+        distance: "6.4 km",
+        crowd: "Moderate",
+        verified: "12 mins ago",
+        verifiedByYou: false,
+        mapUrl: "https://maps.google.com/?q=Gurdwara+Sri+Guru+Singh+Sabha+Ulsoor+Bengaluru"
+      },
+      {
+        id: 2,
+        name: "Sri Guru Nanak Darbar Gurdwara",
+        area: "Yeshwanthpur / Mathikere Belt",
+        type: "Gurdwara Langar",
+        status: "Serving Now",
+        timings: "Lunch: 12:30–2:30 PM • Dinner: 7:30–9:30 PM",
+        distance: "2.1 km",
+        crowd: "Low",
+        verified: "18 mins ago",
+        verifiedByYou: false,
+        mapUrl: "https://maps.google.com/?q=Gurdwara+Yeshwanthpur+Bengaluru"
+      },
+      {
+        id: 3,
+        name: "Gurdwara Sahib Indiranagar",
+        area: "100 Feet Road, Indiranagar",
+        type: "Gurdwara Langar",
+        status: "Starts Soon",
+        timings: "Lunch: 1:00–3:00 PM • Dinner: 8:00–9:30 PM",
+        distance: "8.2 km",
+        crowd: "Low",
+        verified: "40 mins ago",
+        verifiedByYou: false,
+        mapUrl: "https://maps.google.com/?q=Gurdwara+Indiranagar+Bengaluru"
+      },
+      {
+        id: 4,
+        name: "Sri Kadu Malleshwara Annadanam",
+        area: "Malleshwaram 15th Cross",
+        type: "Temple Annadanam",
+        status: "Serving Now",
+        timings: "Lunch Only: 12:00–2:15 PM (Daily)",
+        distance: "3.5 km",
+        crowd: "Busy",
+        verified: "6 mins ago",
+        verifiedByYou: false,
+        mapUrl: "https://maps.google.com/?q=Kadu+Malleshwara+Temple+Bengaluru"
+      },
+      {
+        id: 5,
+        name: "Gurdwara Sri Guru Singh Sabha",
+        area: "Yelahanka New Town",
+        type: "Gurdwara Langar",
+        status: "Closed",
+        timings: "Next Meal: Dinner 7:30–9:30 PM",
+        distance: "9.8 km",
+        crowd: "Low",
+        verified: "1 hr ago",
+        verifiedByYou: false,
+        mapUrl: "https://maps.google.com/?q=Gurdwara+Yelahanka+Bengaluru"
+      }
+    ];
+
+    // Seva & Ration Board Data
+    const sevaOpportunities = [
+      {
+        id: 101,
+        title: "Evening Pangat Serving Shift",
+        location: "Gurdwara Sri Guru Singh Sabha, Ulsoor",
+        category: "Volunteer",
+        time: "Today, 7:00 PM – 8:30 PM",
+        spotsLeft: 4,
+        signedUp: false,
+        note: "Help serve dal & rotis to evening visitors. No prior experience needed."
+      },
+      {
+        id: 102,
+        title: "Weekend Vegetable Chopping Seva",
+        location: "Sri Guru Nanak Darbar, Yeshwanthpur",
+        category: "Volunteer",
+        time: "Sunday, 9:00 AM – 11:00 AM",
+        spotsLeft: 6,
+        signedUp: false,
+        note: "Great for college friend groups looking to help with Sunday Langar prep."
+      },
+      {
+        id: 103,
+        title: "Ration Needed: Whole Wheat Atta & Toor Dal",
+        location: "Gurdwara Sahib, Indiranagar",
+        category: "Ration Drop-off",
+        time: "Drop-off anytime 8 AM – 8 PM",
+        spotsLeft: 10,
+        signedUp: false,
+        note: "Accepting sealed 5kg/10kg packs of atta, dal, or cooking oil at the main office."
+      },
+      {
+        id: 104,
+        title: "Dishwashing & Hygiene Support",
+        location: "Sri Kadu Malleshwara Annadanam",
+        category: "Volunteer",
+        time: "Tomorrow, 1:00 PM – 2:30 PM",
+        spotsLeft: 3,
+        signedUp: false,
+        note: "Assist with organizing clean steel plates during peak lunch rush."
+      }
+    ];
+
+    let activeFilter = 'all';
+    let selectedKitchenId = null;
+    let selectedCrowd = 'Moderate';
+
+    // Set Language Function
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = translations[lang];
+
+      // Update sidebar language buttons
+      ['en', 'hi', 'kn'].forEach(l => {
+        const btn = document.getElementById(`lang-${l}`);
+        if (l === lang) {
+          btn.classList.add('active-lang');
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-700');
+        } else {
+          btn.classList.remove('active-lang');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-700');
+        }
+      });
+
+      // Sync mobile dropdown
+      const mobileSelect = document.getElementById('mobileLangSelect');
+      if (mobileSelect) mobileSelect.value = lang;
+
+      // Update all static data-i18n elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key] && typeof t[key] === 'string') {
+          el.innerText = t[key];
+        }
+      });
+
+      // Update search placeholder & modal crowd buttons
+      document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+      document.getElementById('crowd-Low').innerText = `🟢 ${t.crowdLow}`;
+      document.getElementById('crowd-Moderate').innerText = `🟡 ${t.crowdModerate}`;
+      document.getElementById('crowd-Busy').innerText = `🔴 ${t.crowdBusy}`;
+
+      // Re-render dynamic grids
+      renderKitchens();
+      renderSeva();
+    }
+
+    function translateStatus(status) {
+      const t = translations[currentLang];
+      if (status === 'Serving Now') return t.statusServing;
+      if (status === 'Starts Soon') return t.statusSoon;
+      return t.statusClosed;
+    }
+
+    function translateCrowd(crowd) {
+      const t = translations[currentLang];
+      if (crowd === 'Low') return t.crowdLow;
+      if (crowd === 'Moderate') return t.crowdModerate;
+      return t.crowdBusy;
+    }
+
+    // Tab Switching
+    function switchTab(tab) {
+      ['finder', 'etiquette', 'seva'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`nav-${t}`);
+        btn.classList.remove('active-nav');
+        btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+      });
+
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${tab}`);
+      activeBtn.classList.add('active-nav');
+      activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+
+      const sidebar = document.getElementById('sidebar');
+      if (window.innerWidth < 768) sidebar.classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('sidebar').classList.toggle('hidden');
+    }
+
+    // Filter Controls
+    function setFilter(status) {
+      activeFilter = status;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-slate-900', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const map = { 'all': 'filter-all', 'Serving Now': 'filter-serving', 'Starts Soon': 'filter-soon', 'Closed': 'filter-closed' };
+      const el = document.getElementById(map[status]);
+      el.classList.remove('bg-slate-100', 'text-slate-700');
+      el.classList.add('bg-slate-900', 'text-white');
+      renderKitchens();
+    }
+
+    // Render Kitchen Cards
+    function renderKitchens() {
+      const t = translations[currentLang];
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const grid = document.getElementById('kitchenGrid');
+      const filtered = kitchens.filter(k => {
+        const matchesStatus = activeFilter === 'all' || k.status === activeFilter;
+        const matchesQuery = k.name.toLowerCase().includes(q) || k.area.toLowerCase().includes(q) || k.type.toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">${t.noResults}</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(k => {
+        const statusStyle = k.status === 'Serving Now'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : k.status === 'Starts Soon'
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : 'bg-slate-100 text-slate-600 border-slate-200';
+
+        const crowdDot = k.crowd === 'Low' ? '🟢' : k.crowd === 'Moderate' ? '🟡' : '🔴';
+        const verifiedText = k.verifiedByYou ? t.justNowByYou : k.verified;
+
+        return `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wide text-saffron-600">${k.type}</span>
+                  <h3 class="text-base font-bold text-slate-900 leading-snug">${k.name}</h3>
+                  <p class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${k.area} • <strong>${k.distance}</strong>
+                  </p>
+                </div>
+                <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusStyle}">${translateStatus(k.status)}</span>
+              </div>
+
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-700 flex items-start gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
+                <span>${k.timings}</span>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span>${t.crowdLabel} <strong class="text-slate-800">${crowdDot} ${translateCrowd(k.crowd)}</strong></span>
+                <span class="flex items-center gap-1 text-emerald-700 font-medium">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ${t.verifiedLabel} ${verifiedText}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex gap-2.5 pt-2 border-t border-slate-100">
+              <a href="${k.mapUrl}" target="_blank" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="navigation" class="w-3.5 h-3.5"></i> ${t.btnDirections}
+              </a>
+              <button onclick="openCheckinModal(${k.id})" class="flex-1 py-2 px-3 rounded-xl bg-saffron-50 hover:bg-saffron-100 text-saffron-700 border border-saffron-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> ${t.btnCheckIn}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // Check-In Modal Logic (Feature 3)
+    function openCheckinModal(id) {
+      selectedKitchenId = id;
+      const k = kitchens.find(x => x.id === id);
+      document.getElementById('modalKitchenName').innerText = k.name;
+      selectCrowd(k.crowd);
+      document.getElementById('checkinModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCheckinModal() {
+      document.getElementById('checkinModal').classList.add('hidden');
+    }
+
+    function selectCrowd(level) {
+      selectedCrowd = level;
+      ['Low', 'Moderate', 'Busy'].forEach(l => {
+        const btn = document.getElementById(`crowd-${l}`);
+        btn.className = 'crowd-opt py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 transition';
+      });
+      const active = document.getElementById(`crowd-${level}`);
+      active.className = 'crowd-opt py-2.5 px-3 rounded-xl border-2 border-saffron-500 bg-saffron-50 text-saffron-800 text-xs font-bold transition';
+    }
+
+    function submitCheckin() {
+      const t = translations[currentLang];
+      const k = kitchens.find(x => x.id === selectedKitchenId);
+      k.status = "Serving Now";
+      k.crowd = selectedCrowd;
+      k.verifiedByYou = true;
+      closeCheckinModal();
+      renderKitchens();
+      showToast(t.toastCheckin(k.name, translateCrowd(selectedCrowd)));
+    }
+
+    // Render Seva Board (Feature 4)
+    function renderSeva() {
+      const t = translations[currentLang];
+      const grid = document.getElementById('sevaGrid');
+      const count = sevaOpportunities.filter(s => s.signedUp).length;
+      document.getElementById('mySevaCount').innerText = t.shiftsSignedUp(count);
+
+      grid.innerHTML = sevaOpportunities.map(s => {
+        const badge = s.category === 'Volunteer'
+          ? 'bg-sky-100 text-sky-800'
+          : 'bg-amber-100 text-amber-800';
+
+        return `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badge}">${s.category}</span>
+                <span class="text-xs font-semibold text-slate-500">${s.spotsLeft} ${t.spotsOpen}</span>
+              </div>
+              <h3 class="text-base font-bold text-slate-900">${s.title}</h3>
+              <p class="text-xs text-slate-500 flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${s.location}
+              </p>
+              <p class="text-xs font-medium text-slate-700 flex items-center gap-1">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-saffron-600"></i> ${s.time}
+              </p>
+              <p class="text-xs text-slate-600 leading-relaxed pt-1">${s.note}</p>
+            </div>
+
+            <button onclick="toggleSeva(${s.id})" class="w-full py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
+              s.signedUp
+                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                : 'bg-saffron-600 text-white hover:bg-saffron-700'
+            }">
+              <i data-lucide="${s.signedUp ? 'check' : 'hand-heart'}" class="w-4 h-4"></i>
+              ${s.signedUp ? t.btnSignedUp : t.btnSignUp}
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleSeva(id) {
+      const t = translations[currentLang];
+      const item = sevaOpportunities.find(x => x.id === id);
+      item.signedUp = !item.signedUp;
+      item.spotsLeft += item.signedUp ? -1 : 1;
+      renderSeva();
+      showToast(item.signedUp ? t.toastSevaAdd(item.title) : t.toastSevaCancel(item.title));
+    }
+
+    // Toast Helper
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').innerText = msg;
+      toast.classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // Initial Render
+    setLanguage('en');
+    lucide.createIcons();
+  </script>
+</body>
+</html>
